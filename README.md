@@ -31,7 +31,7 @@
 
 ## 环境要求
 
-- DeepSeek Harness 桌面端 `0.2.1-rc.5`（或相近版本）
+- DeepSeek Harness `0.2.1-rc.1` 及以上（含 `0.3.0-rc.1`，见 `package.json` 的 `engines.dsh`）
 - Node.js 20+（插件运行在 DSH 进程内，无需单独装）
 - 手机与电脑在同一局域网
 

@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## v0.2.0 — 2026-12-14
+
+适配 DeepSeek Harness 0.3.0-rc.1。
+
+### 修复
+
+- **在 DSH 0.3 上装不上**：0.1.0 的 `peerDependencies` 把 `@deepseek-ai/dsh-llm` 封顶在
+  `<0.3.0-0`，DSH 0.3.0-rc.1 判定 `incompatible-version` 后**整包跳过**（`rows: []`），
+  设置面板和手机页都不会出现。
+  现在改用 `engines.dsh`——它存在时单独决定，`peerDependencies` 不再参与判定：
+  `>=0.2.1-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0`，同时支持 0.2.x 与 0.3.x。
+
+### 说明
+
+- 为什么写两段式，而不是图省事的 `>=0.2.1-rc.1 <0.4.0-0`：DSH 的判定是
+  `semver.satisfies(runtime, range, { includePrerelease: true })`（见
+  `@deepseek-ai/dsh-app-boot` 的 `plugin-compatibility.ts`），在它眼里一个宽范围也能匹配
+  `0.3.0-rc.1`；但 pnpm、npm 等按标准规则解析的工具，默认**不会**让任何 `0.3.0-*`
+  预发布落进这个范围。两段式在两种规则下结论一致，也顺带排除了 `0.3.0-alpha.*`。
+- 0.3.0-rc.1 上逐项核对过插件用到的宿主接口，均无破坏性变更：
+  `webServer.register`、`sessionController.list`、`SessionSummary` 字段、`ctx.sessions.get`、
+  `sessionTitle.get`、`agents.get`/`agents.resume`、`agent.inject`/`steer`/`followup`、
+  `attachments.saveImages`、`createUserMessage`、`workspaceRegistry`，以及
+  `insert: [{id, name, config}]` 补丁方言。因此本版**除版本声明外没有代码改动**。
+
 ## v0.1.0 — 2026-11-02
 
 首个可用版本：手机扫码拍照 → 直接投递到指定对话。
