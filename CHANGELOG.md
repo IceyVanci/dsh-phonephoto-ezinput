@@ -1,5 +1,36 @@
 # CHANGELOG
 
+## v0.3.0 — 2026-12-28
+
+适配 DeepSeek Harness 0.4.0-rc.1。
+
+### 修复
+
+- **工作区目录读取**：0.4.0-alpha.1 起 `Workspace.path` 和 `Workspace.status()` 被移除
+  （工作区改为拥有一个环境，目录在默认环境的资源里）。`/api/sessions` 的分组改用
+  `registry.environments.mainDirectory(workspace.defaultEnvironmentId)` 取主目录，
+  再用 `fs.statSync` 判断目录是否缺失；旧版本（0.2/0.3）仍回退到 `workspace.path`。
+- **版本声明**：`engines.dsh`（以及 `@deepseek-ai/dsh-llm` peer）追加
+  `|| >=0.4.0-rc.1 <0.5.0-0`，同时继续支持 0.2.x / 0.3.x。
+- **客户端配置改为同步引用**：DSH 0.4 起传给客户端插件的 `config` 是同步引用 Proxy，
+  任意字段访问都会返回带 `get()` 的对象（即使未配置）。原先 `config.clientPollMs` 被当成数字，
+  `Math.max(800, 对象)` 得到 `NaN`，`setInterval` 退化成 0ms 空转（实测约 250 次/秒的
+  `client-alive` 请求）。现在先解包引用再取 `clientPollMs` 与 `server.clientHost`/`server.port`，
+  非法值回退 2000ms。
+- **HMR 重新加载**：0.4 的 HMR 在 invalidate 后会重新执行客户端 bundle，原来的
+  `window.__dshPhonephotoClientRegistered` 全局自锁会让重载后的模块无法重新注册。
+  改为启动队列去重 + `load` 抛重复注册错误时只告警；`apply` 也改为可重复调用（先清旧定时器、
+  每次 apply 独立的清理函数）。
+- `tick` 读取 `ctx.get("conversation")` 加了 try/catch，避免 0.4 受限上下文抛错时中断轮询。
+
+### 说明
+
+- 0.4.0-rc.1 上逐项核对过插件用到的宿主接口：`sessionController.list`、
+  `sessionTitle.get`、`ctx.sessions.get`、`agents.get`/`agents.resume`、
+  `agent.inject`/`steer`/`followup`、`attachments.saveImages`、`createUserMessage`、
+  `webServer.register`，以及客户端的 `settings.section` 槽位与
+  `window.__ModuleLoader__.load`，均无破坏性变更。
+
 ## v0.2.0 — 2026-12-14
 
 适配 DeepSeek Harness 0.3.0-rc.1。
